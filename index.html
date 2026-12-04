@@ -1,16 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Echo Crossing</title><link rel="stylesheet" href="style.css"><script src="src/app.mjs" type="module"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23302639'/%3E%3Ctext x='8' y='12' font-size='11' text-anchor='middle' fill='%23ffd48e'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
+<title>Echo Crossing · 双人回声机关教学</title><link rel="stylesheet" href="style.css"><script src="src/app.mjs" type="module"></script>
 </head>
 <body>
-<header><h1>Echo Crossing</h1><p>Record a path, then cross with your echo.</p></header>
+<header><h1>Echo Crossing</h1><p>Record a path, then cross with your echo. 记两个书签，用同一串按键对照两种拍点。</p></header>
 <main>
   <div class="stage" id="stage"><h2 id="phase"></h2><p id="cue"></p><p id="state" role="status" aria-live="polite"></p></div>
-  <div class="boards"><figure><figcaption>You <span id="live-coordinates"></span></figcaption><div class="board" id="live" aria-label="Live layer"></div></figure><figure><figcaption>Echo <span id="echo-coordinates"></span></figcaption><div class="board echo" id="echo" aria-label="Echo layer"></div></figure></div>
-  <div id="legend" class="legend"><span><b>●</b> Current position</span><span><b>◈</b> Plate</span><span><b>▥</b> Door</span><span><b>▸</b> Exit</span></div>
-  <section class="actions"><h2>Moves</h2><div class="moves" aria-label="Direction controls"><button data-move="N" aria-label="North">↑</button><button data-move="E" aria-label="East">→</button><button data-move="S" aria-label="South">↓</button><button data-move="W" aria-label="West">←</button><button data-move="WAIT">Wait</button></div><div class="commands"><button id="seal" class="primary">Seal recording</button><button id="undo">Undo beat</button><button id="restart" hidden>Restart crossing</button><button id="new" hidden>Make new recording</button></div><div id="trail"></div></section>
+  <div class="boards"><figure><figcaption>You 活人 <span id="live-coordinates"></span></figcaption><div class="board" id="live" aria-label="Live layer 活人层"></div></figure><figure><figcaption>Echo 回声 <span id="echo-coordinates"></span></figcaption><div class="board echo" id="echo" aria-label="Echo layer 回声层"></div></figure></div>
+  <div id="legend" class="legend"><span><b>●</b> Current position</span><span><b>◈</b> Plate 踏板</span><span><b>▥</b> Door 门</span><span><b>▸</b> Exit 出口</span><span class="legend-note">两张书签可能画面相同，拍号不同。</span></div>
+
+  <section id="bookmarks" class="bookmarks" aria-labelledby="bookmarks-title">
+    <div class="shelf-head">
+      <h2 id="bookmarks-title">书签架 · 两个分开保留的对照练习</h2>
+      <button id="load-scenario" type="button" class="scenario-btn">载入本课场景：录影 东·东·东·西（书签：第一次同踩 / 返回同踩）</button>
+    </div>
+    <div class="bookmark-create">
+      <label for="bookmark-label">书签名称</label>
+      <input id="bookmark-label" type="text" maxlength="24" placeholder="例如：第一次同踩" autocomplete="off">
+      <button id="add-bookmark" type="button">在当前正式拍记书签</button>
+      <span id="bookmark-create-hint" class="hint"></span>
+    </div>
+    <div id="bookmark-cards" class="bookmark-cards"></div>
+  </section>
+
+  <section id="practice-panel" class="practice-panel" hidden aria-labelledby="practice-title">
+    <div class="panel-head">
+      <h2 id="practice-title"></h2>
+      <button id="practice-close" type="button">返回正式演示</button>
+    </div>
+    <div id="practice-badges" class="badges"></div>
+    <div class="sequence-block">
+      <div class="sequence-label">同一串后续按键（从书签起逐拍）：<strong>等 → 东 → 东 → 东 → 东</strong></div>
+      <div id="sequence-track" class="sequence-track"></div>
+    </div>
+    <div id="practice-summary" class="callouts" aria-live="polite"></div>
+    <div class="ledger-wrap">
+      <table id="practice-ledger">
+        <thead><tr>
+          <th scope="col">练习第几步</th><th scope="col">原局拍号</th><th scope="col">按键</th>
+          <th scope="col">活人坐标</th><th scope="col">回声坐标</th><th scope="col">门</th>
+          <th scope="col">谁离开踏板</th><th scope="col">撞门</th><th scope="col">真正进门</th>
+        </tr></thead>
+        <tbody id="ledger-rows"></tbody>
+      </table>
+      <p id="ledger-empty" class="hint">还没有按步。用下方方向键从第 1 步开始（对比串：等、东、东、东、东）；被门挡住的按键照样算一步。</p>
+    </div>
+    <div class="practice-controls">
+      <button id="practice-undo" type="button">练习回退一步（不影响正式演示）</button>
+      <button id="adopt-practice" type="button" class="primary">采用此练习 · 接回我自己的正式历史</button>
+    </div>
+    <div id="adopt-note" class="adopt-note"></div>
+  </section>
+
+  <section id="archive-panel" class="archive-panel" hidden aria-labelledby="archive-title">
+    <div class="panel-head">
+      <h2 id="archive-title">查看旧局（原录影只读回看）</h2>
+      <button id="archive-close" type="button">关闭旧局</button>
+    </div>
+    <p id="archive-meta" class="archive-meta"></p>
+    <div class="scrub">
+      <button id="archive-prev" type="button">← 上一拍</button>
+      <span id="archive-beat-label" class="scrub-label"></span>
+      <button id="archive-next" type="button">下一拍 →</button>
+    </div>
+    <div id="archive-beats" class="beat-chips"></div>
+    <div id="archive-events" class="archive-events"></div>
+    <div class="practice-controls">
+      <button id="archive-goto-practice" type="button">在原录影里继续练这个书签</button>
+      <button id="archive-goto-new" type="button" class="primary">继续新局（当前正式演示）</button>
+    </div>
+  </section>
+
+  <section class="actions"><h2>Moves 走步</h2>
+    <p id="move-context" class="move-context"></p>
+    <div class="moves" aria-label="Direction controls"><button data-move="N" aria-label="North 北">↑<small>北</small></button><button data-move="E" aria-label="East 东">→<small>东</small></button><button data-move="S" aria-label="South 南">↓<small>南</small></button><button data-move="W" aria-label="West 西">←<small>西</small></button><button data-move="WAIT" aria-label="Wait 等">等</button></div>
+    <div class="commands"><button id="seal" class="primary">Seal recording 封存录影</button><button id="undo">Undo beat 撤销</button><button id="restart" hidden>Restart crossing 重走本局</button><button id="new" hidden>Make new recording 重录新录影</button></div>
+    <div id="trail"></div>
+  </section>
 </main>
 </body>
 </html>
