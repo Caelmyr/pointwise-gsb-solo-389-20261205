@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo Crossing</title><link rel="stylesheet" href="style.css"><script src="src/app.mjs" type="module"></script>
+</head>
+<body>
+<header><h1>Echo Crossing</h1><p>Record a path, then cross with your echo.</p></header>
+<main>
+  <div class="stage" id="stage"><h2 id="phase"></h2><p id="cue"></p><p id="state" role="status" aria-live="polite"></p></div>
+  <div class="boards"><figure><figcaption>You <span id="live-coordinates"></span></figcaption><div class="board" id="live" aria-label="Live layer"></div></figure><figure><figcaption>Echo <span id="echo-coordinates"></span></figcaption><div class="board echo" id="echo" aria-label="Echo layer"></div></figure></div>
+  <div id="legend" class="legend"><span><b>●</b> Current position</span><span><b>◈</b> Plate</span><span><b>▥</b> Door</span><span><b>▸</b> Exit</span></div>
+  <section class="actions"><h2>Moves</h2><div class="moves" aria-label="Direction controls"><button data-move="N" aria-label="North">↑</button><button data-move="E" aria-label="East">→</button><button data-move="S" aria-label="South">↓</button><button data-move="W" aria-label="West">←</button><button data-move="WAIT">Wait</button></div><div class="commands"><button id="seal" class="primary">Seal recording</button><button id="undo">Undo beat</button><button id="restart" hidden>Restart crossing</button><button id="new" hidden>Make new recording</button></div><div id="trail"></div></section>
+</main>
+</body>
+</html>
